@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <!-- Search Bar -->
+    <form method="GET" action="{% url 'news:article_list' %}" class="row g-2 mb-3">
+        <div class="col-auto flex-grow-1">
+            <input class="form-control" type="search" name="q" placeholder="Search articles..." value="{{ search_query }}">
+        </div>
+        {% if current_category and current_category != "All" %}
+            <input type="hidden" name="category" value="{{ current_category }}">
+        {% endif %}
+        <div class="col-auto">
+            <button class="btn btn-success" type="submit">Search</button>
+        </div>
+    </form>
+
+    <!-- Category Navigation -->
+    <div class="btn-group mb-4 flex-wrap">
+        <a href="{% url 'news:article_list' %}?category=All{% if search_query %}&q={{ search_query }}{% endif %}"
+           class="btn btn-outline-primary btn-sm {% if current_category == 'All' %}active{% endif %}">
+            All Articles
+        </a>
+        {% for category in categories %}
+            <a href="{% url 'news:article_list' %}?category={{ category.name }}{% if search_query %}&q={{ search_query }}{% endif %}"
+               class="btn btn-outline-secondary btn-sm {% if current_category == category.name %}active{% endif %}">
+                {{ category.name }} ({{ category.article_count }})
+            </a>
+        {% endfor %}
+    </div>
+
+    <!-- Article Cards -->
+    {% for article in articles %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <a href="{% url 'news:article_detail' article.pk %}" class="text-decoration-none text-dark">
+                        {{ article.title }}
+                    </a>
+                </h5>
+                <p class="card-text">{{ article.content|truncatewords:30 }}</p>
+                <p class="text-muted mb-2">Published: {{ article.published_date }}</p>
+                <span class="badge bg-info text-dark">{{ article.category.name }}</span>
+                <a href="{% url 'news:article_detail' article.pk %}" class="btn btn-primary btn-sm mt-2">
+                    Read More →
+                </a>
+            </div>
+        </div>
+    {% empty %}
+        <div class="alert alert-info">No articles found.</div>
+    {% endfor %}
+
+    <!-- Pagination (if needed) -->
+    {% if is_paginated %}
+      <nav>
+        <ul class="pagination">
+          {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if current_category %}&category={{ current_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}">Previous</a>
+            </li>
+          {% endif %}
+          {% for i in paginator.page_range %}
+            <li class="page-item {% if page_obj.number == i %}active{% endif %}">
+                <a class="page-link" href="?page={{ i }}{% if current_category %}&category={{ current_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}">
+                  {{ i }}
+                </a>
+            </li>
+          {% endfor %}
+          {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if current_category %}&category={{ current_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}">Next</a>
+            </li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+</div>
+{% endblock %}
